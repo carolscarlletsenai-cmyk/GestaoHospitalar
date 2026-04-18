@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCare Pro - Sistema de Gestão Hospitalar</title>
+    <style>
+        /* ========== RESET & VARIÁVEIS ========== */
+        :root {
+            --primary: #0066cc;
+            --primary-dark: #004a99;
+            --primary-light: #e6f0ff;
+            --secondary: #00c9a7;
+            --danger: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+            --dark: #1a1a2e;
+            --dark2: #16213e;
+            --gray: #6b7280;
+            --gray-light: #f1f5f9;
+            --white: #ffffff;
+            --sidebar-width: 260px;
+            --header-height: 65px;
+            --radius: 12px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a1a1a1; }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark) 0%, var(--dark2) 100%);
+            z-index: 1000;
+            transition: var(--transition);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-logo {
+            width: 42px;
+            height: 42px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            color: white;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-brand span {
+            font-size: 11px;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+        }
+
+        .menu-label {
+            color: rgba(255,255,255,0.35);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 12px 16px 8px;
+            font-weight: 600;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 2px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,102,204,0.4);
+        }
+
+        .menu-item .icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .menu-item .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            margin-top: auto;
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .user-info h4 {
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-info span {
+            color: rgba(255,255,255,0.45);
+            font-size: 11px;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            height: var(--header-height);
+            background: var(--white);
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--dark);
+            padding: 6px;
+        }
+
+        .header-left h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .header-left p {
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--gray-light);
+            border-radius: 10px;
+            padding: 8px 14px;
+            gap: 8px;
+            margin-right: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            width: 200px;
+            color: #333;
+        }
+
+        .search-box .search-icon {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            background: var(--gray-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: var(--gray);
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .header-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .header-btn .notif-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* ========== PAGE CONTENT ========== */
+        .page-content {
+            padding: 24px 30px;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== STATS CARDS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .stat-info h3 {
+            font-size: 13px;
+            color: var(--gray);
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-info .number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--dark);
+            line-height: 1;
+        }
+
+        .stat-info .change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            margin-top: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .change.up { color: var(--success); background: rgba(46,213,115,0.1); }
+        .change.down { color: var(--danger); background: rgba(255,71,87,0.1); }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-icon.blue { background: rgba(0,102,204,0.1); color: var(--primary); }
+        .stat-icon.green { background: rgba(0,201,167,0.1); color: var(--secondary); }
+        .stat-icon.orange { background: rgba(255,165,2,0.1); color: var(--warning); }
+        .stat-icon.red { background: rgba(255,71,87,0.1); color: var(--danger); }
+
+        /* ========== CARDS / PANELS ========== */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .card-header .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px 24px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(0,102,204,0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #e0e0e0;
+            color: var(--gray);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        /* ========== TABLE ========== */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: var(--gray-light);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 14px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid #f5f5f5;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: var(--primary-light);
+        }
+
+        .patient-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .patient-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .patient-id {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        /* ========== STATUS BADGES ========== */
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-agendado { background: #e6f0ff; color: #0066cc; }
+        .status-atendendo { background: #fff3e0; color: #e67e00; }
+        .status-concluido { background: #e8f8f0; color: #00a86b; }
+        .status-cancelado { background: #ffe8ea; color: #e74c3c; }
+        .status-urgente { background: #ffe8ea; color: #c0392b; }
+        .status-normal { background: #e8f8f0; color: #27ae60; }
+        .status-prioridade { background: #fff3e0; color: #f39c12; }
+
+        /* ========== CHART BARS (CSS) ========== */
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            height: 200px;
+            padding: 20px 0;
+        }
+
+        .chart-bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            max-width: 40px;
+            border-radius: 6px 6px 0 0;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.02);
+        }
+
+        .chart-bar-label {
+            font-size: 11px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .chart-bar-value {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* ========== PROGRESS BARS ========== */
+        .progress-item {
+            margin-bottom: 18px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .progress-header span {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .progress-header small {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: var(--gray-light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* ========== QUEUE LIST ========== */
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .queue-item:last-child {
+            border-bottom: none;
+        }
+
+        .queue-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .queue-info {
+            flex: 1;
+        }
+
+        .queue-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .queue-info p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .queue-time {
+            font-size: 12px;
+            color: var(--gray);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: var(--gray-light);
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: #ffe8ea;
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* ========== FORM ========== */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,102,204,0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* ========== DEPARTMENT CARDS ========== */
+        .dept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .dept-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-left: 4px solid;
+        }
+
+        .dept-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dept-card .dept-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 14px;
+        }
+
+        .dept-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .dept-card p {
+            font-size: 12px;
+            color: var(--gray);
+            margin-bottom: 14px;
+        }
+
+        .dept-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .dept-stat {
+            text-align: center;
+        }
+
+        .dept-stat .val {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .dept-stat .lbl {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        /* ========== TICKET / ATENDIMENTO ========== */
+        .ticket-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ticket-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .ticket-card:hover {
+            border-color: var(--primary-light);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ticket-priority {
+            width: 4px;
+            height: 50px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        .ticket-content {
+            flex: 1;
+        }
+
+        .ticket-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .ticket-content p {
+            font-size: 12px;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        .ticket-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .ticket-meta span {
+            font-size: 11px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ticket-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            align-items: flex-end;
+        }
+
+        /* ========== NOTIFICATIONS PANEL ========== */
+        .notif-panel {
+            position: fixed;
+            right: -380px;
+            top: 0;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+            z-index: 1500;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notif-panel.open {
+            right: 0;
+        }
+
+        .notif-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .notif-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .notif-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+
+        .notif-item {
+            display: flex;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 10px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .notif-item:hover {
+            background: var(--gray-light);
+        }
+
+        .notif-item.unread {
+            background: var(--primary-light);
+        }
+
+        .notif-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .notif-text h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .notif-text p {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .notif-text .time {
+            font-size: 11px;
+            color: var(--primary);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ========== DONUT CHART (CSS) ========== */
+        .donut-chart {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .donut-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .donut-center .value {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .donut-center .label {
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        .donut-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .legend-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+
+        .legend-item .legend-label {
+            display: flex;
+            align-items: center;
+            color: var(--gray);
+        }
+
+        .legend-item .legend-value {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* ========== ACTIVITY LOG ========== */
+        .activity-item {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .activity-text {
+            flex: 1;
+        }
+
+        .activity-text p {
+            font-size: 13px;
+            color: var(--dark);
+        }
+
+        .activity-text .time {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width));
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .header {
+                padding: 0 16px;
+            }
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .search-box {
+                display: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .dept-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ========== TOAST ========== */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 10px;
+            padding: 14px 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 300px;
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s forwards;
+            border-left: 4px solid;
+        }
+
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+        .toast.info { border-color: var(--primary); }
+
+        .toast .toast-icon { font-size: 18px; }
+        .toast .toast-msg { font-size: 13px; font-weight: 500; }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* ========== OVERLAY SIDEBAR MOBILE ========== */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* ========== FILTER BAR ========== */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-bar select,
+        .filter-bar input {
+            padding: 8px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .filter-bar select:focus,
+        .filter-bar input:focus {
+            border-color: var(--primary);
+        }
+
+        /* ========== EMPTY STATE ========== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ========== LIVE CLOCK ========== */
+        .live-clock {
+            font-size: 13px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">🏥</div>
+            <div class="sidebar-brand">
+                <h2>MedCare Pro</h2>
+                <span>Gestão Hospitalar</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <div class="menu-label">Principal</div>
+            <a class="menu-item active" data-page="dashboard" onclick="navigateTo('dashboard', this)">
+                <span class="icon">📊</span> Dashboard
+            </a>
+            <a class="menu-item" data-page="atendimentos" onclick="navigateTo('atendimentos', this)">
+                <span class="icon">🩺</span> Atendimentos
+                <span class="badge">12</span>
+            </a>
+            <a class="menu-item" data-page="pacientes" onclick="navigateTo('pacientes', this)">
+                <span class="icon">👥</span> Pacientes
+            </a>
+            <a class="menu-item" data-page="agenda" onclick="navigateTo('agenda', this)">
+                <span class="icon">📅</span> Agenda
+            </a>
+
+            <div class="menu-label">Gestão</div>
+            <a class="menu-item" data-page="departamentos" onclick="navigateTo('departamentos', this)">
+                <span class="icon">🏢</span> Departamentos
+            </a>
+            <a class="menu-item" data-page="fila" onclick="navigateTo('fila', this)">
+                <span class="icon">📋</span> Fila de Espera
+                <span class="badge">8</span>
+            </a>
+            <a class="menu-item" data-page="relatorios" onclick="navigateTo('relatorios', this)">
+                <span class="icon">📈</span> Relatórios
+            </a>
+
+            <div class="menu-label">Sistema</div>
+            <a class="menu-item" data-page="configuracoes" onclick="navigateTo('configuracoes', this)">
+                <span class="icon">⚙️</span> Configurações
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar">DR</div>
+                <div class="user-info">
+                    <h4>Dr. Ricardo Silva</h4>
+                    <span>Administrador</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (MOBILE) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Visão geral do sistema</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="live-clock" id="liveClock"></span>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" placeholder="Buscar paciente, consulta..." id="globalSearch">
+                </div>
+                <button class="header-btn" onclick="toggleNotifPanel()">
+                    🔔
+                    <span class="notif-dot"></span>
+                </button>
+                <button class="header-btn">📧</button>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+
+            <!-- ==================== DASHBOARD ==================== -->
+            <div class="page active" id="page-dashboard">
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Pacientes</h3>
+                            <div class="number" id="statPatients">1.248</div>
+                            <span class="change up">↑ 12% este mês</span>
+                        </div>
+                        <div class="stat-icon blue">👥</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Consultas Hoje</h3>
+                            <div class="number">47</div>
+                            <span class="change up">↑ 8% vs ontem</span>
+                        </div>
+                        <div class="stat-icon green">🩺</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Fila de Espera</h3>
+                            <div class="number">8</div>
+                            <span class="change down">↓ 3 vs ontem</span>
+                        </div>
+                        <div class="stat-icon orange">⏱️</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Médicos Ativos</h3>
+                            <div class="number">23</div>
+                            <span class="change up">↑ 2 novos</span>
+                        </div>
+                        <div class="stat-icon red">👨‍⚕️</div>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <!-- Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 Consultas Semanais</h3>
+                            <div class="card-actions">
+                                <button class="btn btn-outline btn-sm">Esta Semana</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-bars" id="weeklyChart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Donut -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🎯 Status dos Atendimentos</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="donut-chart" style="background: conic-gradient(#0066cc 0% 35%, #00c9a7 35% 60%, #ffa502 60% 80%, #ff4757 80% 100%);">
+                                <div class="donut-center" style="width:100px;height:100px;background:white;border-radius:50%;">
+                                    <div class="value">47</div>
+                                    <div class="label">Total Hoje</div>
+                                </div>
+                            </div>
+                            <div class="donut-legend">
+                                <div class="legend-item">
+                                    <span class="legend-label"><span class="dot" style="background:#0066cc"></span> Concluídos</span>
+                                    <span class="legend-value">35%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-label"><span class="dot" style="background:#00c9a7"></span> Em Atendimento</span>
+                                    <span class="legend-value">25%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-label"><span class="dot" style="background:#ffa502"></span> Agendados</span>
+                                    <span class="legend-value">20%</span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-label"><span class="dot" style="background:#ff4757"></span> Cancelados</span>
+                                    <span class="legend-value">20%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <!-- Recent Patients -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🕐 Atendimentos Recentes</h3>
+                            <button class="btn btn-outline btn-sm" onclick="navigateTo('atendimentos', document.querySelector('[data-page=atendimentos]'))">Ver Todos</button>
+                        </div>
+                        <div class="card-body" style="padding:0;">
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Paciente</th>
+                                            <th>Departamento</th>
+                                            <th>Status</th>
+                                            <th>Hora</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="patient-cell">
+                                                    <div class="patient-avatar" style="background:#0066cc">MA</div>
+                                                    <div>
+                                                        <div class="patient-name">Maria Alves</div>
+                                                        <div class="patient-id">#PAC-001</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Cardiologia</td>
+                                            <td><span class="status status-concluido">Concluído</span></td>
+                                            <td>08:30</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="patient-cell">
+                                                    <div class="patient-avatar" style="background:#00c9a7">JS</div>
+                                                    <div>
+                                                        <div class="patient-name">João Santos</div>
+                                                        <div class="patient-id">#PAC-002</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Ortopedia</td>
+                                            <td><span class="status status-atendendo">Em Atendimento</span></td>
+                                            <td>09:15</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="patient-cell">
+                                                    <div class="patient-avatar" style="background:#ffa502">AL</div>
+                                                    <div>
+                                                        <div class="patient-name">Ana Lima</div>
+                                                        <div class="patient-id">#PAC-003</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Dermatologia</td>
+                                            <td><span class="status status-agendado">Agendado</span></td>
+                                            <td>10:00</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="patient-cell">
+                                                    <div class="patient-avatar" style="background:#ff4757">CF</div>
+                                                    <div>
+                                                        <div class="patient-name">Carlos Ferreira</div>
+                                                        <div class="patient-id">#PAC-004</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>Neurologia</td>
+                                            <td><span class="status status-cancelado">Cancelado</span></td>
+                                            <td>10:45</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Activity & Queue -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📋 Fila de Espera Atual</h3>
+                            <button class="btn btn-outline btn-sm" onclick="navigateTo('fila', document.querySelector('[data-page=fila]'))">Ver Fila</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="queue-item">
+                                <div class="queue-number" style="background:var(--danger)">01</div>
+                                <div class="queue-info">
+                                    <h4>Roberto Mendes</h4>
+                                    <p>Cardiologia • Dr. Paulo</p>
+                                </div>
+                                <div>
+                                    <span class="status status-urgente">Urgente</span>
+                                    <div class="queue-time">Aguardando 25min</div>
+                                </div>
+                            </div>
+                            <div class="queue-item">
+                                <div class="queue-number" style="background:var(--warning)">02</div>
+                                <div class="queue-info">
+                                    <h4>Lúcia Oliveira</h4>
+                                    <p>Ortopedia • Dra. Camila</p>
+                                </div>
+                                <div>
+                                    <span class="status status-prioridade">Prioridade</span>
+                                    <div class="queue-time">Aguardando 15min</div>
+                                </div>
+                            </div>
+                            <div class="queue-item">
+                                <div class="queue-number" style="background:var(--primary)">03</div>
+                                <div class="queue-info">
+                                    <h4>Pedro Costa</h4>
+                                    <p>Clínica Geral • Dr. Marcos</p>
+                                </div>
+                                <div>
+                                    <span class="status status-normal">Normal</span>
+                                    <div class="queue-time">Aguardando 8min</div>
+                                </div>
+                            </div>
+                            <div class="queue-item">
+                                <div class="queue-number" style="background:var(--gray)">04</div>
+                                <div class="queue-info">
+                                    <h4>Fernanda Souza</h4>
+                                    <p>Dermatologia • Dra. Julia</p>
+                                </div>
+                                <div>
+                                    <span class="status status-normal">Normal</span>
+                                    <div class="queue-time">Aguardando 3min</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Occupancy -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🏥 Ocupação por Departamento</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>🫀 Cardiologia</span>
+                                <small>85%</small>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:85%;background:var(--danger)"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>🦴 Ortopedia</span>
+                                <small>72%</small>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:72%;background:var(--warning)"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>🧠 Neurologia</span>
+                                <small>60%</small>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:60%;background:var(--primary)"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>🫁 Pneumologia</span>
+                                <small>45%</small>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:45%;background:var(--secondary)"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-header">
+                                <span>👶 Pediatria</span>
+                                <small>90%</small>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width:90%;background:var(--danger)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== ATENDIMENTOS ==================== -->
+            <div class="page" id="page-atendimentos">
+                <div class="filter-bar">
+                    <select id="filterStatus" onchange="filterTickets()">
+                        <option value="">Todos os Status</option>
+                        <option value="aberto">Aberto</option>
+                        <option value="em_andamento">Em Andamento</option>
+                        <option value="concluido">Concluído</option>
+                    </select>
+                    <select id="filterPriority" onchange="filterTickets()">
+                        <option value="">Todas as Prioridades</option>
+                        <option value="urgente">Urgente</option>
+                        <option value="alta">Alta</option>
+                        <option value="normal">Normal</option>
+                    </select>
+                    <input type="text" placeholder="🔍 Buscar por nome ou ID..." id="filterSearch" oninput="filterTickets()">
+                    <button class="btn btn-primary" onclick="openModal('newTicketModal')">+ Novo Atendimento</button>
+                </div>
+
+                <div class="ticket-list" id="ticketList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- ==================== PACIENTES ==================== -->
+            <div class="page" id="page-pacientes">
+                <div class="filter-bar">
+                    <input type="text" placeholder="🔍 Buscar paciente..." id="patientSearch" oninput="filterPatients()">
+                    <select id="patientFilterDept" onchange="filterPatients()">
+                        <option value="">Todos os Departamentos</option>
+                        <option value="Cardiologia">Cardiologia</option>
+                        <option value="Ortopedia">Ortopedia</option>
+                        <option value="Neurologia">Neurologia</option>
+                        <option value="Pediatria">Pediatria</option>
+                        <option value="Dermatologia">Dermatologia</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('newPatientModal')">+ Novo Paciente</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="padding:0;">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Paciente</th>
+                                        <th>CPF</th>
+                                        <th>Telefone</th>
+                                        <th>Convênio</th>
+                                        <th>Última Visita</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="patientTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== AGENDA ==================== -->
+            <div class="page" id="page-agenda">
+                <div class="filter-bar">
+                    <input type="date" id="agendaDate" value="2026-04-18">
+                    <select>
+                        <option>Todos os Médicos</option>
+                        <option>Dr. Paulo - Cardiologia</option>
+                        <option>Dra. Camila - Ortopedia</option>
+                        <option>Dr. Marcos - Clínica Geral</option>
+                        <option>Dra. Julia - Dermatologia</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('newAppointmentModal')">+ Agendar Consulta</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📅 Consultas do Dia - <span id="agendaDateLabel">18/04/2026</span></h3>
+                    </div>
+                    <div class="card-body" style="padding:0;">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Horário</th>
+                                        <th>Paciente</th>
+                                        <th>Médico</th>
+                                        <th>Especialidade</th>
+                                        <th>Tipo</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agendaTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== DEPARTAMENTOS ==================== -->
+            <div class="page" id="page-departamentos">
+                <div class="dept-grid" id="deptGrid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- ==================== FILA DE ESPERA ==================== -->
+            <div class="page" id="page-fila">
+                <div class="filter-bar">
+                    <select id="filaFilterDept">
+                        <option value="">Todos os Departamentos</option>
+                        <option value="Cardiologia">Cardiologia</option>
+                        <option value="Ortopedia">Ortopedia</option>
+                        <option value="Neurologia">Neurologia</option>
+                        <option value="Pediatria">Pediatria</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="openModal('newQueueModal')">+ Adicionar à Fila</button>
+                </div>
+
+                <div class="stats-grid" style="margin-bottom:20px;">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Na Fila</h3>
+                            <div class="number" id="filaCount">8</div>
+                        </div>
+                        <div class="stat-icon orange">⏱️</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Tempo Médio</h3>
+                            <div class="number">18min</div>
+                        </div>
+                        <div class="stat-icon blue">⏰</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Atendidos Hoje</h3>
+                            <div class="number">39</div>
+                        </div>
+                        <div class="stat-icon green">✅</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="padding:0;">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Senha</th>
+                                        <th>Paciente</th>
+                                        <th>Departamento</th>
+                                        <th>Médico</th>
+                                        <th>Prioridade</th>
+                                        <th>Chegada</th>
+                                        <th>Tempo Espera</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="filaTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== RELATÓRIOS ==================== -->
+            <div class="page" id="page-relatorios">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Consultas (Mês)</h3>
+                            <div class="number">1.847</div>
+                            <span class="change up">↑ 15% vs mês anterior</span>
+                        </div>
+                        <div class="stat-icon blue">📊</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Taxa de Comparecimento</h3>
+                            <div class="number">87%</div>
+                            <span class="change up">↑ 3%</span>
+                        </div>
+                        <div class="stat-icon green">✅</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Tempo Médio Espera</h3>
+                            <div class="number">18min</div>
+                            <span class="change down">↑ 2min</span>
+                        </div>
+                        <div class="stat-icon orange">⏱️</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Satisfação</h3>
+                            <div class="number">4.6/5</div>
+                            <span class="change up">↑ 0.3</span>
+                        </div>
+                        <div class="stat-icon green">⭐</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 Consultas Mensais (2026)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-bars" id="monthlyChart"></div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🏆 Top Especialidades</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="progress-item">
+                                <div class="progress-header"><span>🫀 Cardiologia</span><small>420 consultas</small></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:88%;background:var(--danger)"></div></div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header"><span>👶 Pediatria</span><small>385 consultas</small></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:81%;background:var(--primary)"></div></div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header"><span>🦴 Ortopedia</span><small>312 consultas</small></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:65%;background:var(--warning)"></div></div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header"><span>🧠 Neurologia</span><small>278 consultas</small></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:58%;background:var(--secondary)"></div></div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header"><span>🫁 Pneumologia</span><small>245 consultas</small></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:51%;background:#9b59b6"></div></div>
+                            </div>
+                            <div class="progress-item">
+                                <div class="progress-header"><span>🩸 Hematologia</span><small>207 consultas</small></div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:43%;background:#e17055"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📋 Atividade Recente do Sistema</h3>
+                    </div>
+                    <div class="card-body" id="activityLog">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CONFIGURAÇÕES ==================== -->
+            <div class="page" id="page-configuracoes">
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>⚙️ Configurações Gerais</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Nome do Hospital</label>
+                                <input type="text" value="Hospital MedCare Pro">
+                            </div>
+                            <div class="form-group">
+                                <label>Telefone</label>
+                                <input type="text" value="(11) 3456-7890">
+                            </div>
+                            <div class="form-group">
+                                <label>E-mail</label>
+                                <input type="email" value="contato@medcarepro.com.br">
+                            </div>
+                            <div class="form-group">
+                                <label>Endereço</label>
+                                <input type="text" value="Av. Paulista, 1500 - São Paulo/SP">
+                            </div>
+                            <div class="form-group">
+                                <label>Horário de Funcionamento</label>
+                                <input type="text" value="07:00 - 22:00">
+                            </div>
+                            <button class="btn btn-primary" onclick="showToast('Configurações salvas com sucesso!', 'success')">💾 Salvar Alterações</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🔔 Notificações</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Alertas de Fila de Espera</label>
+                                <select>
+                                    <option>Ativado - Acima de 5 pacientes</option>
+                                    <option>Ativado - Acima de 10 pacientes</option>
+                                    <option>Desativado</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Lembrete de Consulta</label>
+                                <select>
+                                    <option>24 horas antes</option>
+                                    <option>2 horas antes</option>
+                                    <option>30 minutos antes</option>
+                                    <option>Desativado</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Relatório Diário</label>
+                                <select>
+                                    <option>Enviar por e-mail</option>
+                                    <option>Apenas no sistema</option>
+                                    <option>Desativado</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary" onclick="showToast('Notificações atualizadas!', 'success')">💾 Salvar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== NOTIFICATION PANEL ==================== -->
+    <div class="notif-panel" id="notifPanel">
+        <div class="notif-header">
+            <h3>🔔 Notificações</h3>
+            <button class="modal-close" onclick="toggleNotifPanel()">✕</button>
+        </div>
+        <div class="notif-list">
+            <div class="notif-item unread">
+                <div class="notif-icon" style="background:rgba(255,71,87,0.1);color:var(--danger)">🚨</div>
+                <div class="notif-text">
+                    <h4>Emergência - Sala 3</h4>
+                    <p>Paciente Roberto Mendes necessita atendimento imediato.</p>
+                    <div class="time">Há 2 minutos</div>
+                </div>
+            </div>
+            <div class="notif-item unread">
+                <div class="notif-icon" style="background:rgba(0,102,204,0.1);color:var(--primary)">📋</div>
+                <div class="notif-text">
+                    <h4>Nova consulta agendada</h4>
+                    <p>Maria Alves agendou consulta com Dr. Paulo - Cardiologia.</p>
+                    <div class="time">Há 15 minutos</div>
+                </div>
+            </div>
+            <div class="notif-item">
+                <div class="notif-icon" style="background:rgba(0,201,167,0.1);color:var(--secondary)">✅</div>
+                <div class="notif-text">
+                    <h4>Atendimento concluído</h4>
+                    <p>João Santos finalizou consulta com Dra. Camila.</p>
+                    <div class="time">Há 30 minutos</div>
+                </div>
+            </div>
+            <div class="notif-item">
+                <div class="notif-icon" style="background:rgba(255,165,2,0.1);color:var(--warning)">⚠️</div>
+                <div class="notif-text">
+                    <h4>Fila de espera alta</h4>
+                    <p>Cardiologia com 6 pacientes na fila de espera.</p>
+                    <div class="time">Há 45 minutos</div>
+                </div>
+            </div>
+            <div class="notif-item">
+                <div class="notif-icon" style="background:rgba(0,102,204,0.1);color:var(--primary)">👤</div>
+                <div class="notif-text">
+                    <h4>Novo paciente cadastrado</h4>
+                    <p>Fernanda Souza foi adicionada ao sistema.</p>
+                    <div class="time">Há 1 hora</div>
+                </div>
+            </div>
+            <div class="notif-item">
+                <div class="notif-icon" style="background:rgba(255,71,87,0.1);color:var(--danger)">❌</div>
+                <div class="notif-text">
+                    <h4>Consulta cancelada</h4>
+                    <p>Carlos Ferreira cancelou consulta com Dr. Marcos.</p>
+                    <div class="time">Há 2 horas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- New Ticket Modal -->
+    <div class="modal-overlay" id="newTicketModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>🩺 Novo Atendimento</h3>
+                <button class="modal-close" onclick="closeModal('newTicketModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nome do Paciente</label>
+                        <input type="text" id="ticketPatientName" placeholder="Nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input type="text" id="ticketPatientCPF" placeholder="000.000.000-00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Departamento</label>
+                        <select id="ticketDept">
+                            <option value="">Selecione...</option>
+                            <option>Cardiologia</option>
+                            <option>Ortopedia</option>
+                            <option>Neurologia</option>
+                            <option>Pediatria</option>
+                            <option>Dermatologia</option>
+                            <option>Clínica Geral</option>
+                            <option>Pneumologia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prioridade</label>
+                        <select id="ticketPriority">
+                            <option value="normal">Normal</option>
+                            <option value="alta">Alta</option>
+                            <option value="urgente">Urgente</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descrição / Sintomas</label>
+                    <textarea id="ticketDescription" rows="3" placeholder="Descreva os sintomas ou motivo da consulta..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('newTicketModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="createTicket()">Criar Atendimento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Patient Modal -->
+    <div class="modal-overlay" id="newPatientModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>👤 Novo Paciente</h3>
+                <button class="modal-close" onclick="closeModal('newPatientModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nome Completo</label>
+                    <input type="text" id="patientName" placeholder="Nome completo do paciente">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input type="text" id="patientCPF" placeholder="000.000.000-00">
+                    </div>
+                    <div class="form-group">
+                        <label>Data de Nascimento</label>
+                        <input type="date" id="patientBirth">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Telefone</label>
+                        <input type="text" id="patientPhone" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="patientEmail" placeholder="email@exemplo.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Convênio</label>
+                        <select id="patientInsurance">
+                            <option>Unimed</option>
+                            <option>Bradesco Saúde</option>
+                            <option>SulAmérica</option>
+                            <option>Amil</option>
+                            <option>SUS</option>
+                            <option>Particular</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo Sanguíneo</label>
+                        <select id="patientBlood">
+                            <option>A+</option><option>A-</option>
+                            <option>B+</option><option>B-</option>
+                            <option>AB+</option><option>AB-</option>
+                            <option>O+</option><option>O-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Endereço</label>
+                    <input type="text" id="patientAddress" placeholder="Endereço completo">
+                </div>
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="patientNotes" rows="2" placeholder="Alergias, condições pré-existentes..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('newPatientModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="createPatient()">Cadastrar Paciente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Appointment Modal -->
+    <div class="modal-overlay" id="newAppointmentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📅 Agendar Consulta</h3>
+                <button class="modal-close" onclick="closeModal('newAppointmentModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Paciente</label>
+                    <input type="text" id="apptPatient" placeholder="Nome do paciente">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data</label>
+                        <input type="date" id="apptDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Horário</label>
+                        <input type="time" id="apptTime">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Médico</label>
+                        <select id="apptDoctor">
+                            <option>Dr. Paulo - Cardiologia</option>
+                            <option>Dra. Camila - Ortopedia</option>
+                            <option>Dr. Marcos - Clínica Geral</option>
+                            <option>Dra. Julia - Dermatologia</option>
+                            <option>Dr. Lucas - Neurologia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="apptType">
+                            <option>Consulta</option>
+                            <option>Retorno</option>
+                            <option>Exame</option>
+                            <option>Urgência</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="apptNotes" rows="2" placeholder="Observações adicionais..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('newAppointmentModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="createAppointment()">Agendar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Queue Modal -->
+    <div class="modal-overlay" id="newQueueModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>📋 Adicionar à Fila</h3>
+                <button class="modal-close" onclick="closeModal('newQueueModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Nome do Paciente</label>
+                    <input type="text" id="queuePatient" placeholder="Nome completo">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Departamento</label>
+                        <select id="queueDept">
+                            <option>Cardiologia</option>
+                            <option>Ortopedia</option>
+                            <option>Neurologia</option>
+                            <option>Pediatria</option>
+                            <option>Clínica Geral</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Prioridade</label>
+                        <select id="queuePriority">
+                            <option value="normal">Normal</option>
+                            <option value="prioridade">Prioridade</option>
+                            <option value="urgente">Urgente</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('newQueueModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="addToQueue()">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==================== DATA ====================
+        let tickets = [
+            { id: 'ATD-001', patient: 'Maria Alves', cpf: '123.456.789-00', dept: 'Cardiologia', doctor: 'Dr. Paulo', priority: 'urgente', status: 'em_andamento', description: 'Dor no peito e falta de ar', date: '2026-04-18', time: '08:30' },
+            { id: 'ATD-002', patient: 'João Santos', cpf: '987.654.321-00', dept: 'Ortopedia', doctor: 'Dra. Camila', priority: 'alta', status: 'em_andamento', description: 'Dor no joelho direito', date: '2026-04-18', time: '09:15' },
+            { id: 'ATD-003', patient: 'Ana Lima', cpf: '456.789.123-00', dept: 'Dermatologia', doctor: 'Dra. Julia', priority: 'normal', status: 'aberto', description: 'Manchas na pele', date: '2026-04-18', time: '10:00' },
+            { id: 'ATD-004', patient: 'Carlos Ferreira', cpf: '321.654.987-00', dept: 'Neurologia', doctor: 'Dr. Lucas', priority: 'normal', status: 'concluido', description: 'Dor de cabeça frequente', date: '2026-04-18', time: '10:45' },
+            { id: 'ATD-005', patient: 'Beatriz Rocha', cpf: '789.123.456-00', dept: 'Pediatria', doctor: 'Dra. Sofia', priority: 'alta', status: 'aberto', description: 'Febre alta em criança de 3 anos', date: '2026-04-18', time: '11:00' },
+            { id: 'ATD-006', patient: 'Ricardo Mendes', cpf: '654.321.987-00', dept: 'Clínica Geral', doctor: 'Dr. Marcos', priority: 'normal', status: 'aberto', description: 'Check-up anual', date: '2026-04-18', time: '11:30' },
+            { id: 'ATD-007', patient: 'Patricia Gomes', cpf: '147.258.369-00', dept: 'Cardiologia', doctor: 'Dr. Paulo', priority: 'urgente', status: 'aberto', description: 'Arritmia cardíaca', date: '2026-04-18', time: '12:00' },
+            { id: 'ATD-008', patient: 'Eduardo Silva', cpf: '258.369.147-00', dept: 'Ortopedia', doctor: 'Dra. Camila', priority: 'normal', status: 'concluido', description: 'Fratura no braço', date: '2026-04-18', time: '07:45' },
+        ];
+
+        let patients = [
+            { id: 'PAC-001', name: 'Maria Alves', cpf: '123.456.789-00', phone: '(11) 98765-4321', insurance: 'Unimed', lastVisit: '2026-04-18', dept: 'Cardiologia', status: 'Ativo' },
+            { id: 'PAC-002', name: 'João Santos', cpf: '987.654.321-00', phone: '(11) 91234-5678', insurance: 'Bradesco Saúde', lastVisit: '2026-04-18', dept: 'Ortopedia', status: 'Ativo' },
+            { id: 'PAC-003', name: 'Ana Lima', cpf: '456.789.123-00', phone: '(11) 99876-5432', insurance: 'SulAmérica', lastVisit: '2026-04-15', dept: 'Dermatologia', status: 'Ativo' },
+            { id: 'PAC-004', name: 'Carlos Ferreira', cpf: '321.654.987-00', phone: '(11) 95555-1234', insurance: 'Amil', lastVisit: '2026-04-10', dept: 'Neurologia', status: 'Inativo' },
+            { id: 'PAC-005', name: 'Beatriz Rocha', cpf: '789.123.456-00', phone: '(11) 94444-5678', insurance: 'Unimed', lastVisit: '2026-04-18', dept: 'Pediatria', status: 'Ativo' },
+            { id: 'PAC-006', name: 'Ricardo Mendes', cpf: '654.321.987-00', phone: '(11) 93333-9876', insurance: 'SUS', lastVisit: '2026-04-05', dept: 'Clínica Geral', status: 'Ativo' },
+            { id: 'PAC-007', name: 'Fernanda Souza', cpf: '147.258.369-00', phone: '(11) 92222-4567', insurance: 'Particular', lastVisit: '2026-04-12', dept: 'Dermatologia', status: 'Ativo' },
+            { id: 'PAC-008', name: 'Roberto Oliveira', cpf: '258.369.147-00', phone: '(11) 91111-8765', insurance: 'Bradesco Saúde', lastVisit: '2026-03-28', dept: 'Cardiologia', status: 'Ativo' },
+        ];
+
+        let appointments = [
+            { time: '07:30', patient: 'Eduardo Silva', doctor: 'Dra. Camila', specialty: 'Ortopedia', type: 'Retorno', status: 'concluido' },
+            { time: '08:00', patient: 'Maria Alves', doctor: 'Dr. Paulo', specialty: 'Cardiologia', type: 'Consulta', status: 'concluido' },
+            { time: '08:30', patient: 'Roberto Oliveira', doctor: 'Dr. Paulo', specialty: 'Cardiologia', type: 'Exame', status: 'concluido' },
+            { time: '09:00', patient: 'João Santos', doctor: 'Dra. Camila', specialty: 'Ortopedia', type: 'Consulta', status: 'em_andamento' },
+            { time: '09:30', patient: 'Fernanda Souza', doctor: 'Dra. Julia', specialty: 'Dermatologia', type: 'Consulta', status: 'em_andamento' },
+            { time: '10:00', patient: 'Ana Lima', doctor: 'Dra. Julia', specialty: 'Dermatologia', type: 'Retorno', status: 'agendado' },
+            { time: '10:30', patient: 'Patricia Gomes', doctor: 'Dr. Paulo', specialty: 'Cardiologia', type: 'Urgência', status: 'agendado' },
+            { time: '11:00', patient: 'Beatriz Rocha', doctor: 'Dra. Sofia', specialty: 'Pediatria', type: 'Consulta', status: 'agendado' },
+            { time: '11:30', patient: 'Ricardo Mendes', doctor: 'Dr. Marcos', specialty: 'Clínica Geral', type: 'Consulta', status: 'agendado' },
+            { time: '14:00', patient: 'Carlos Ferreira', doctor: 'Dr. Lucas', specialty: 'Neurologia', type: 'Retorno', status: 'agendado' },
+            { time: '14:30', patient: 'Lúcia Oliveira', doctor: 'Dra. Camila', specialty: 'Ortopedia', type: 'Consulta', status: 'agendado' },
+            { time: '15:00', patient: 'Pedro Costa', doctor: 'Dr. Marcos', specialty: 'Clínica Geral', type: 'Exame', status: 'agendado' },
+        ];
+
+        let queue = [
+            { id: 'S-001', patient: 'Roberto Mendes', dept: 'Cardiologia', doctor: 'Dr. Paulo', priority: 'urgente', arrival: '08:10', waitTime: '25min' },
+            { id: 'S-002', patient: 'Lúcia Oliveira', dept: 'Ortopedia', doctor: 'Dra. Camila', priority: 'prioridade', arrival: '08:30', waitTime: '15min' },
+            { id: 'S-003', patient: 'Pedro Costa', dept: 'Clínica Geral', doctor: 'Dr. Marcos', priority: 'normal', arrival: '08:40', waitTime: '8min' },
+            { id: 'S-004', patient: 'Fernanda Souza', dept: 'Dermatologia', doctor: 'Dra. Julia', priority: 'normal', arrival: '08:50', waitTime: '3min' },
+            { id: 'S-005', patient: 'Marcos Pereira', dept: 'Neurologia', doctor: 'Dr. Lucas', priority: 'normal', arrival: '08:55', waitTime: '2min' },
+            { id: 'S-006', patient: 'Isabela Martins', dept: 'Pediatria', doctor: 'Dra. Sofia', priority: 'prioridade', arrival: '09:00', waitTime: '1min' },
+        ];
+
+        let departments = [
+            { name: 'Cardiologia', icon: '🫀', color: '#ff4757', description: 'Diagnóstico e tratamento de doenças cardíacas', doctors: 5, patients: 142, capacity: 85 },
+            { name: 'Ortopedia', icon: '🦴', color: '#ffa502', description: 'Tratamento de ossos, articulações e músculos', doctors: 4, patients: 98, capacity: 72 },
+            { name: 'Neurologia', icon: '🧠', color: '#0066cc', description: 'Doenças do sistema nervoso', doctors: 3, patients: 76, capacity: 60 },
+            { name: 'Pediatria', icon: '👶', color: '#2ed573', description: 'Atendimento médico para crianças', doctors: 4, patients: 156, capacity: 90 },
+            { name: 'Dermatologia', icon: '🩹', color: '#9b59b6', description: 'Cuidados com a pele, cabelos e unhas', doctors: 3, patients: 64, capacity: 45 },
+            { name: 'Clínica Geral', icon: '🩺', color: '#00c9a7', description: 'Atendimento médico geral e preventivo', doctors: 6, patients: 203, capacity: 68 },
+            { name: 'Pneumologia', icon: '🫁', color: '#e17055', description: 'Doenças do sistema respiratório', doctors: 2, patients: 45, capacity: 40 },
+            { name: 'Hematologia', icon: '🩸', color: '#6c5ce7', description: 'Doenças do sangue e órgãos hematopoiéticos', doctors: 2, patients: 38, capacity: 35 },
+        ];
+
+        let ticketCounter = 8;
+        let patientCounter = 8;
+        let queueCounter = 6;
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(page, element) {
+            // Update active menu
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            if (element) element.classList.add('active');
+
+            // Show page
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const pageEl = document.getElementById('page-' + page);
+            if (pageEl) pageEl.classList.add('active');
+
+            // Update header
+            const titles = {
+                dashboard: ['Dashboard', 'Visão geral do sistema'],
+                atendimentos: ['Atendimentos', 'Gerenciar atendimentos e ocorrências'],
+                pacientes: ['Pacientes', 'Cadastro e gestão de pacientes'],
+                agenda: ['Agenda', 'Programação de consultas e exames'],
+                departamentos: ['Departamentos', 'Setores e especialidades médicas'],
+                fila: ['Fila de Espera', 'Gerenciamento da fila de atendimento'],
+                relatorios: ['Relatórios', 'Análises e métricas do hospital'],
+                configuracoes: ['Configurações', 'Parâmetros do sistema']
+            };
+
+            if (titles[page]) {
+                document.getElementById('pageTitle').textContent = titles[page][0];
+                document.getElementById('pageSubtitle').textContent = titles[page][1];
+            }
+
+            // Close sidebar on mobile
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+
+        // ==================== SIDEBAR TOGGLE ====================
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        }
+
+        // ==================== NOTIFICATION PANEL ====================
+        function toggleNotifPanel() {
+            document.getElementById('notifPanel').classList.toggle('open');
+        }
+
+        // ==================== MODALS ====================
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+
+        // ==================== TOAST ====================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span class="toast-msg">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ==================== LIVE CLOCK ====================
+        function updateClock() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('pt-BR', options);
+            const timeStr = now.toLocaleTimeString('pt-BR');
+            document.getElementById('liveClock').textContent = `${dateStr} • ${timeStr}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ==================== CHARTS ====================
+        function renderWeeklyChart() {
+            const data = [
+                { day: 'Seg', value: 42, color: '#0066cc' },
+                { day: 'Ter', value: 38, color: '#00c9a7' },
+                { day: 'Qua', value: 51, color: '#ffa502' },
+                { day: 'Qui', value: 45, color: '#ff4757' },
+                { day: 'Sex', value: 47, color: '#9b59b6' },
+                { day: 'Sáb', value: 28, color: '#0066cc' },
+                { day: 'Dom', value: 12, color: '#e17055' },
+            ];
+
+            const maxVal = Math.max(...data.map(d => d.value));
+            const container = document.getElementById('weeklyChart');
+            container.innerHTML = data.map(d => `
+                <div class="chart-bar-group">
+                    <div class="chart-bar-value">${d.value}</div>
+                    <div class="chart-bar" style="height:${(d.value / maxVal) * 100}%;background:${d.color}" title="${d.day}: ${d.value} consultas"></div>
+                    <div class="chart-bar-label">${d.day}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderMonthlyChart() {
+            const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            const data = [1240, 1380, 1520, 1450, 1680, 1590, 1720, 1847, 0, 0, 0, 0];
+            const maxVal = Math.max(...data.filter(v => v > 0));
+
+            const container = document.getElementById('monthlyChart');
+            container.innerHTML = data.map((val, i) => {
+                const color = i <= 7 ? '#0066cc' : '#e0e0e0';
+                return `
+                <div class="chart-bar-group">
+                    <div class="chart-bar-value">${val > 0 ? val : '-'}</div>
+                    <div class="chart-bar" style="height:${val > 0 ? (val / maxVal) * 100 : 5}%;background:${color}"></div>
+                    <div class="chart-bar-label">${months[i]}</div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== RENDER TICKETS ====================
+        function renderTickets(filteredTickets) {
+            const list = document.getElementById('ticketList');
+            const data = filteredTickets || tickets;
+
+            if (data.length === 0) {
+                list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><h3>Nenhum atendimento encontrado</h3><p>Tente ajustar os filtros de busca.</p></div>`;
+                return;
+            }
+
+            const priorityColors = { urgente: 'var(--danger)', alta: 'var(--warning)', normal: 'var(--success)' };
+            const statusLabels = { aberto: 'Aberto', em_andamento: 'Em Andamento', concluido: 'Concluído' };
+            const statusClasses = { aberto: 'status-agendado', em_andamento: 'status-atendendo', concluido: 'status-concluido' };
+            const priorityLabels = { urgente: '🔴 Urgente', alta: '🟠 Alta', normal: '🟢 Normal' };
+
+            list.innerHTML = data.map(t => `
+                <div class="ticket-card">
+                    <div class="ticket-priority" style="background:${priorityColors[t.priority]}"></div>
+                    <div class="ticket-content">
+                        <h4>${t.id} - ${t.patient}</h4>
+                        <p>${t.description}</p>
+                        <div class="ticket-meta">
+                            <span>🏥 ${t.dept}</span>
+                            <span>👨‍⚕️ ${t.doctor}</span>
+                            <span>🕐 ${t.time}</span>
+                            <span>${priorityLabels[t.priority]}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-actions">
+                        <span class="status ${statusClasses[t.status]}">${statusLabels[t.status]}</span>
+                        ${t.status !== 'concluido' ? `<button class="btn btn-success btn-sm" onclick="completeTicket('${t.id}')">✓ Concluir</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTickets() {
+            const status = document.getElementById('filterStatus').value;
+            const priority = document.getElementById('filterPriority').value;
+            const search = document.getElementById('filterSearch').value.toLowerCase();
+
+            let filtered = tickets.filter(t => {
+                if (status && t.status !== status) return false;
+                if (priority && t.priority !== priority) return false;
+                if (search && !t.patient.toLowerCase().includes(search) && !t.id.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            renderTickets(filtered);
+        }
+
+        function createTicket() {
+            const name = document.getElementById('ticketPatientName').value.trim();
+            const cpf = document.getElementById('ticketPatientCPF').value.trim();
+            const dept = document.getElementById('ticketDept').value;
+            const priority = document.getElementById('ticketPriority').value;
+            const desc = document.getElementById('ticketDescription').value.trim();
+
+            if (!name || !dept) {
+                showToast('Preencha o nome e o departamento!', 'error');
+                return;
+            }
+
+            ticketCounter++;
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+
+            tickets.unshift({
+                id: `ATD-${String(ticketCounter).padStart(3, '0')}`,
+                patient: name,
+                cpf: cpf || '000.000.000-00',
+                dept: dept,
+                doctor: 'A definir',
+                priority: priority,
+                status: 'aberto',
+                description: desc || 'Sem descrição',
+                date: '2026-04-18',
+                time: timeStr
+            });
+
+            renderTickets();
+            closeModal('newTicketModal');
+            showToast(`Atendimento ${name} criado com sucesso!`, 'success');
+
+            // Reset form
+            document.getElementById('ticketPatientName').value = '';
+            document.getElementById('ticketPatientCPF').value = '';
+            document.getElementById('ticketDept').value = '';
+            document.getElementById('ticketDescription').value = '';
+        }
+
+        function completeTicket(id) {
+            const ticket = tickets.find(t => t.id === id);
+            if (ticket) {
+                ticket.status = 'concluido';
+                renderTickets();
+                showToast(`Atendimento ${id} concluído!`, 'success');
+            }
+        }
+
+        // ==================== RENDER PATIENTS ====================
+        function renderPatients(filteredPatients) {
+            const data = filteredPatients || patients;
+            const colors = ['#0066cc', '#00c9a7', '#ffa502', '#ff4757', '#9b59b6', '#e17055', '#6c5ce7', '#2ed573'];
+
+            document.getElementById('patientTableBody').innerHTML = data.map((p, i) => `
+                <tr>
+                    <td>
+                        <div class="patient-cell">
+                            <div class="patient-avatar" style="background:${colors[i % colors.length]}">${p.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
+                            <div>
+                                <div class="patient-name">${p.name}</div>
+                                <div class="patient-id">#${p.id}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${p.cpf}</td>
+                    <td>${p.phone}</td>
+                    <td>${p.insurance}</td>
+                    <td>${formatDate(p.lastVisit)}</td>
+                    <td><span class="status ${p.status === 'Ativo' ? 'status-normal' : 'status-cancelado'}">${p.status}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="showToast('Prontuário de ${p.name} aberto', 'info')">📋 Ver</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterPatients() {
+            const search = document.getElementById('patientSearch').value.toLowerCase();
+            const dept = document.getElementById('patientFilterDept').value;
+
+            let filtered = patients.filter(p => {
+                if (search && !p.name.toLowerCase().includes(search) && !p.cpf.includes(search)) return false;
+                if (dept && p.dept !== dept) return false;
+                return true;
+            });
+
+            renderPatients(filtered);
+        }
+
+        function createPatient() {
+            const name = document.getElementById('patientName').value.trim();
+            const cpf = document.getElementById('patientCPF').value.trim();
+            const phone = document.getElementById('patientPhone').value.trim();
+            const insurance = document.getElementById('patientInsurance').value;
+
+            if (!name) {
+                showToast('Preencha o nome do paciente!', 'error');
+                return;
+            }
+
+            patientCounter++;
+            patients.unshift({
+                id: `PAC-${String(patientCounter).padStart(3, '0')}`,
+                name: name,
+                cpf: cpf || '000.000.000-00',
+                phone: phone || '(00) 00000-0000',
+                insurance: insurance,
+                lastVisit: '2026-04-18',
+                dept: 'Clínica Geral',
+                status: 'Ativo'
+            });
+
+            renderPatients();
+            closeModal('newPatientModal');
+            showToast(`Paciente ${name} cadastrado com sucesso!`, 'success');
+
+            // Reset
+            document.getElementById('patientName').value = '';
+            document.getElementById('patientCPF').value = '';
+            document.getElementById('patientPhone').value = '';
+        }
+
+        // ==================== RENDER AGENDA ====================
+        function renderAgenda() {
+            document.getElementById('agendaTableBody').innerHTML = appointments.map(a => {
+                const statusClasses = { concluido: 'status-concluido', em_andamento: 'status-atendendo', agendado: 'status-agendado', cancelado: 'status-cancelado' };
+                const statusLabels = { concluido: 'Concluído', em_andamento: 'Em Andamento', agendado: 'Agendado', cancelado: 'Cancelado' };
+                return `
+                <tr>
+                    <td><strong>${a.time}</strong></td>
+                    <td>
+                        <div class="patient-cell">
+                            <div class="patient-avatar" style="background:#0066cc">${a.patient.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
+                            <div class="patient-name">${a.patient}</div>
+                        </div>
+                    </td>
+                    <td>${a.doctor}</td>
+                    <td>${a.specialty}</td>
+                    <td>${a.type}</td>
+                    <td><span class="status ${statusClasses[a.status]}">${statusLabels[a.status]}</span></td>
+                    <td>
+                        ${a.status === 'agendado' ? `<button class="btn btn-success btn-sm" onclick="confirmAppointment('${a.time}')">✓ Confirmar</button>` : ''}
+                        ${a.status === 'agendado' ? `<button class="btn btn-danger btn-sm" onclick="cancelAppointment('${a.time}')" style="margin-left:4px">✕</button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function confirmAppointment(time) {
+            const appt = appointments.find(a => a.time === time);
+            if (appt) {
+                appt.status = 'em_andamento';
+                renderAgenda();
+                showToast(`Consulta das ${time} confirmada!`, 'success');
+            }
+        }
+
+        function cancelAppointment(time) {
+            const appt = appointments.find(a => a.time === time);
+            if (appt) {
+                appt.status = 'cancelado';
+                renderAgenda();
+                showToast(`Consulta das ${time} cancelada.`, 'error');
+            }
+        }
+
+        function createAppointment() {
+            const patient = document.getElementById('apptPatient').value.trim();
+            const date = document.getElementById('apptDate').value;
+            const time = document.getElementById('apptTime').value;
+            const doctor = document.getElementById('apptDoctor').value;
+            const type = document.getElementById('apptType').value;
+
+            if (!patient || !time) {
+                showToast('Preencha o paciente e o horário!', 'error');
+                return;
+            }
+
+            const [doctorName, specialty] = doctor.split(' - ');
+            appointments.push({
+                time: time,
+                patient: patient,
+                doctor: doctorName,
+                specialty: specialty,
+                type: type,
+                status: 'agendado'
+            });
+
+            appointments.sort((a, b) => a.time.localeCompare(b.time));
+            renderAgenda();
+            closeModal('newAppointmentModal');
+            showToast(`Consulta agendada para ${time}!`, 'success');
+
+            document.getElementById('apptPatient').value = '';
+            document.getElementById('apptTime').value = '';
+        }
+
+        // ==================== RENDER DEPARTMENTS ====================
+        function renderDepartments() {
+            document.getElementById('deptGrid').innerHTML = departments.map(d => `
+                <div class="dept-card" style="border-left-color:${d.color}">
+                    <div class="dept-icon" style="background:${d.color}15;color:${d.color}">${d.icon}</div>
+                    <h4>${d.name}</h4>
+                    <p>${d.description}</p>
+                    <div class="dept-stats">
+                        <div class="dept-stat">
+                            <div class="val">${d.doctors}</div>
+                            <div class="lbl">Médicos</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="val">${d.patients}</div>
+                            <div class="lbl">Pacientes</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="val">${d.capacity}%</div>
+                            <div class="lbl">Ocupação</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== RENDER QUEUE ====================
+        function renderQueue() {
+            const tbody = document.getElementById('filaTableBody');
+            const priorityClasses = { urgente: 'status-urgente', prioridade: 'status-prioridade', normal: 'status-normal' };
+            const priorityLabels = { urgente: '🔴 Urgente', prioridade: '🟠 Prioridade', normal: '🟢 Normal' };
+
+            document.getElementById('filaCount').textContent = queue.length;
+
+            tbody.innerHTML = queue.map((q, i) => `
+                <tr>
+                    <td><strong style="color:var(--primary)">${q.id}</strong></td>
+                    <td>
+                        <div class="patient-cell">
+                            <div class="patient-avatar" style="background:${i < 3 ? 'var(--danger)' : 'var(--primary)'}">${q.patient.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
+                            <div class="patient-name">${q.patient}</div>
+                        </div>
+                    </td>
+                    <td>${q.dept}</td>
+                    <td>${q.doctor}</td>
+                    <td><span class="status ${priorityClasses[q.priority]}">${priorityLabels[q.priority]}</span></td>
+                    <td>${q.arrival}</td>
+                    <td><strong>${q.waitTime}</strong></td>
+                    <td>
+                        <button class="btn btn-success btn-sm" onclick="callQueue('${q.id}')">📢 Chamar</button>
+                        <button class="btn btn-danger btn-sm" onclick="removeFromQueue('${q.id}')" style="margin-left:4px">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function callQueue(id) {
+            showToast(`Senha ${id} chamada!`, 'info');
+            removeFromQueue(id);
+        }
+
+        function removeFromQueue(id) {
+            queue = queue.filter(q => q.id !== id);
+            renderQueue();
+            showToast(`Senha ${id} removida da fila.`, 'success');
+        }
+
+        function addToQueue() {
+            const patient = document.getElementById('queuePatient').value.trim();
+            const dept = document.getElementById('queueDept').value;
+            const priority = document.getElementById('queuePriority').value;
+
+            if (!patient) {
+                showToast('Preencha o nome do paciente!', 'error');
+                return;
+            }
+
+            queueCounter++;
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+
+            queue.push({
+                id: `S-${String(queueCounter).padStart(3, '0')}`,
+                patient: patient,
+                dept: dept,
+                doctor: 'A definir',
+                priority: priority,
+                arrival: timeStr,
+                waitTime: '0min'
+            });
+
+            renderQueue();
+            closeModal('newQueueModal');
+            showToast(`${patient} adicionado à fila!`, 'success');
+            document.getElementById('queuePatient').value = '';
+        }
+
+        // ==================== ACTIVITY LOG ====================
+        function renderActivityLog() {
+            const activities = [
+                { color: 'var(--success)', text: 'Consulta de Maria Alves concluída - Cardiologia', time: 'Há 5 minutos' },
+                { color: 'var(--primary)', text: 'Novo paciente cadastrado: Fernanda Souza', time: 'Há 15 minutos' },
+                { color: 'var(--warning)', text: 'Fila de espera da Cardiologia acima de 5 pacientes', time: 'Há 20 minutos' },
+                { color: 'var(--danger)', text: 'Consulta de Carlos Ferreira cancelada', time: 'Há 30 minutos' },
+                { color: 'var(--success)', text: 'Atendimento de João Santos iniciado - Ortopedia', time: 'Há 45 minutos' },
+                { color: 'var(--primary)', text: 'Dr. Paulo realizou login no sistema', time: 'Há 1 hora' },
+                { color: 'var(--success)', text: 'Exame de Roberto Oliveira liberado pelo laboratório', time: 'Há 1 hora' },
+                { color: 'var(--warning)', text: 'Pediatria atingiu 90% de ocupação', time: 'Há 2 horas' },
+            ];
+
+            document.getElementById('activityLog').innerHTML = activities.map(a => `
+                <div class="activity-item">
+                    <div class="activity-dot" style="background:${a.color}"></div>
+                    <div class="activity-text">
+                        <p>${a.text}</p>
+                        <div class="time">${a.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== HELPERS ====================
+        function formatDate(dateStr) {
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('pt-BR');
+        }
+
+        // ==================== GLOBAL SEARCH ====================
+        document.getElementById('globalSearch').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value.toLowerCase().trim();
+                if (!query) return;
+
+                // Search in patients
+                const found = patients.find(p => p.name.toLowerCase().includes(query) || p.cpf.includes(query));
+                if (found) {
+                    navigateTo('pacientes', document.querySelector('[data-page=pacientes]'));
+                    document.getElementById('patientSearch').value = query;
+                    filterPatients();
+                    showToast(`Paciente encontrado: ${found.name}`, 'success');
+                    return;
+                }
+
+                // Search in tickets
+                const foundTicket = tickets.find(t => t.patient.toLowerCase().includes(query) || t.id.toLowerCase().includes(query));
+                if (foundTicket) {
+                    navigateTo('atendimentos', document.querySelector('[data-page=atendimentos]'));
+                    document.getElementById('filterSearch').value = query;
+                    filterTickets();
+                    showToast(`Atendimento encontrado: ${foundTicket.id}`, 'info');
+                    return;
+                }
+
+                showToast('Nenhum resultado encontrado.', 'error');
+            }
+        });
+
+        // ==================== INIT ====================
+        function init() {
+            renderWeeklyChart();
+            renderMonthlyChart();
+            renderTickets();
+            renderPatients();
+            renderAgenda();
+            renderDepartments();
+            renderQueue();
+            renderActivityLog();
+        }
+
+        init();
+    </script>
+</body>
+</html>
